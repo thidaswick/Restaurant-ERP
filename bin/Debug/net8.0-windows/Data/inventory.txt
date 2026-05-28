@@ -1,0 +1,3 @@
+I001|Rice|50|Kg|20
+I002|Chicken|30|Kg|10
+I003|Coffee Powder|5|Kg|3

@@ -1,0 +1,14 @@
+C:\Users\Thidas\Documents\GitHub\Restaurant-ERP\bin\Debug\net8.0\RestaurantERP.exe
+C:\Users\Thidas\Documents\GitHub\Restaurant-ERP\bin\Debug\net8.0\RestaurantERP.deps.json
+C:\Users\Thidas\Documents\GitHub\Restaurant-ERP\bin\Debug\net8.0\RestaurantERP.runtimeconfig.json
+C:\Users\Thidas\Documents\GitHub\Restaurant-ERP\bin\Debug\net8.0\RestaurantERP.dll
+C:\Users\Thidas\Documents\GitHub\Restaurant-ERP\bin\Debug\net8.0\RestaurantERP.pdb
+C:\Users\Thidas\Documents\GitHub\Restaurant-ERP\obj\Debug\net8.0\RestaurantERP.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Thidas\Documents\GitHub\Restaurant-ERP\obj\Debug\net8.0\RestaurantERP.AssemblyInfoInputs.cache
+C:\Users\Thidas\Documents\GitHub\Restaurant-ERP\obj\Debug\net8.0\RestaurantERP.AssemblyInfo.cs
+C:\Users\Thidas\Documents\GitHub\Restaurant-ERP\obj\Debug\net8.0\RestaurantERP.csproj.CoreCompileInputs.cache
+C:\Users\Thidas\Documents\GitHub\Restaurant-ERP\obj\Debug\net8.0\RestaurantERP.dll
+C:\Users\Thidas\Documents\GitHub\Restaurant-ERP\obj\Debug\net8.0\refint\RestaurantERP.dll
+C:\Users\Thidas\Documents\GitHub\Restaurant-ERP\obj\Debug\net8.0\RestaurantERP.pdb
+C:\Users\Thidas\Documents\GitHub\Restaurant-ERP\obj\Debug\net8.0\RestaurantERP.genruntimeconfig.cache
+C:\Users\Thidas\Documents\GitHub\Restaurant-ERP\obj\Debug\net8.0\ref\RestaurantERP.dll

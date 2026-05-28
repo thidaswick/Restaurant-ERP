@@ -1,0 +1,2 @@
+E001|Arun Kumar|Manager|9123456780|45000
+E002|Maya Singh|Cashier|9234567810|25000

@@ -1,0 +1,2 @@
+S001|Fresh Farm Supplies|9876543210|freshfarm@example.com|City Market Road
+S002|Daily Dairy Supplier|9876501234|dailydairy@example.com|Milk Colony

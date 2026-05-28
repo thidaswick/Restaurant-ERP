@@ -1,0 +1,4 @@
+﻿M001|Veg Burger|Fast Food|120|True
+M002|Chicken Biryani|Main Course|250|True
+M003|Coffee|Beverage|80|True
+1222|kiribath|2|2300|True
