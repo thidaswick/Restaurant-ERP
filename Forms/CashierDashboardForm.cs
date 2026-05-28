@@ -6,41 +6,28 @@ public class CashierDashboardForm : Form
 {
     public CashierDashboardForm()
     {
-        Text = "Restaurant ERP - Cashier Dashboard";
-        WindowState = FormWindowState.Maximized;
-        BackColor = UiHelper.Background;
+        Text = "Restaurant ERP — Cashier Dashboard";
         StartPosition = FormStartPosition.CenterScreen;
 
         var user = AppServices.CurrentUser?.Username ?? "Cashier";
-        Controls.Add(UiHelper.CreateHeader("Cashier Dashboard", $"Welcome, {user}"));
+        var email = $"{user.ToLower()}@restoerp.com";
 
-        var sidebar = UiHelper.CreateSidebar();
-        var y = 20;
-        var btnOrder = UiHelper.CreateNavButton("Create Order", y); y += 52;
-        var btnBill = UiHelper.CreateNavButton("Generate Bill", y); y += 52;
-        var btnView = UiHelper.CreateNavButton("View Orders", y); y += 52;
-        var btnLogout = UiHelper.CreateNavButton("Logout", y + 40);
-        btnLogout.BackColor = UiHelper.Primary;
-
-        btnOrder.Click += (_, _) => OpenForm(new OrderManagementForm());
-        btnBill.Click += (_, _) => OpenForm(new BillingForm());
-        btnView.Click += (_, _) => OpenForm(new OrderManagementForm());
-        btnLogout.Click += (_, _) => Close();
-
-        sidebar.Controls.AddRange(new Control[] { btnOrder, btnBill, btnView, btnLogout });
-
-        var content = new Panel { Dock = DockStyle.Fill, Padding = new Padding(30) };
-        content.Controls.Add(new Label
+        var nav = new List<DashboardHelper.NavEntry>
         {
-            Text = "Process customer orders and generate bills from here.",
-            Font = new Font("Segoe UI", 12F),
-            ForeColor = UiHelper.Sidebar,
-            AutoSize = true,
-            Location = new Point(30, 30)
-        });
+            new("Dashboard", "📊", () => { }),
+            new("Create Order", "➕", () => OpenForm(new OrderManagementForm())),
+            new("Generate Bill", "💰", () => OpenForm(new BillingForm())),
+            new("View Orders", "👁", () => OpenForm(new OrderManagementForm()))
+        };
 
-        Controls.Add(content);
-        Controls.Add(sidebar);
+        DashboardHelper.BuildDashboardShell(
+            this,
+            "Cashier",
+            DashboardHelper.FormatDisplayName(user),
+            email,
+            nav,
+            DashboardHelper.BuildCashierHomeContent(),
+            Close);
     }
 
     private static void OpenForm(Form form)

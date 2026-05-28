@@ -5,50 +5,46 @@ namespace RestaurantERP.Forms;
 
 public class MenuManagementForm : Form
 {
-    private readonly TextBox _txtId = UiHelper.CreateTextBox(20, 50, 160);
-    private readonly TextBox _txtName = UiHelper.CreateTextBox(200, 50, 180);
-    private readonly TextBox _txtCategory = UiHelper.CreateTextBox(400, 50, 160);
-    private readonly TextBox _txtPrice = UiHelper.CreateTextBox(20, 110, 160);
-    private readonly ComboBox _cmbAvailable = new() { Location = new Point(200, 130), Width = 120, DropDownStyle = ComboBoxStyle.DropDownList };
-    private readonly TextBox _txtSearch = UiHelper.CreateTextBox(400, 110, 200);
-    private readonly DataGridView _grid = new();
+    private readonly TextBox _txtId = UiHelper.CreateModernTextBox();
+    private readonly TextBox _txtName = UiHelper.CreateModernTextBox();
+    private readonly TextBox _txtCategory = UiHelper.CreateModernTextBox();
+    private readonly TextBox _txtPrice = UiHelper.CreateModernTextBox();
+    private readonly ComboBox _cmbAvailable = UiHelper.CreateModernCombo();
+    private readonly TextBox _txtSearch = UiHelper.CreateModernTextBox();
+    private readonly DataGridView _grid;
 
     public MenuManagementForm()
     {
-        Text = "Menu Management";
-        Size = new Size(1000, 620);
-        BackColor = UiHelper.Background;
-        Controls.Add(UiHelper.CreateHeader("Menu Management", "Add, update, delete and search food items"));
-
-        var panel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(15, 85, 15, 15) };
-        var formPanel = new Panel { Dock = DockStyle.Top, Height = 200, BackColor = UiHelper.Card };
-
         _cmbAvailable.Items.AddRange(new object[] { "True", "False" });
         _cmbAvailable.SelectedIndex = 0;
 
-        formPanel.Controls.AddRange(new Control[]
+        var fields = new TableLayoutPanel
         {
-            UiHelper.CreateFieldLabel("Item ID", 20, 30), _txtId,
-            UiHelper.CreateFieldLabel("Item Name", 200, 30), _txtName,
-            UiHelper.CreateFieldLabel("Category", 400, 30), _txtCategory,
-            UiHelper.CreateFieldLabel("Price", 20, 90), _txtPrice,
-            UiHelper.CreateFieldLabel("Availability", 200, 90), _cmbAvailable,
-            UiHelper.CreateFieldLabel("Search by name", 400, 90), _txtSearch
-        });
+            ColumnCount = 3,
+            RowCount = 2,
+            AutoSize = true
+        };
+        for (var i = 0; i < 3; i++)
+        {
+            fields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
+        }
+        fields.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        fields.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+        fields.Controls.Add(ManagementFormLayout.CreateFieldGroup("Item ID", _txtId), 0, 0);
+        fields.Controls.Add(ManagementFormLayout.CreateFieldGroup("Item Name", _txtName), 1, 0);
+        fields.Controls.Add(ManagementFormLayout.CreateFieldGroup("Category", _txtCategory), 2, 0);
+        fields.Controls.Add(ManagementFormLayout.CreateFieldGroup("Price", _txtPrice), 0, 1);
+        fields.Controls.Add(ManagementFormLayout.CreateFieldGroup("Availability", _cmbAvailable), 1, 1);
+        fields.Controls.Add(ManagementFormLayout.CreateFieldGroup("Search by name", _txtSearch), 2, 1);
 
         var btnAdd = UiHelper.CreateActionButton("Add", Color.SeaGreen);
-        btnAdd.Location = new Point(20, 165);
         var btnUpdate = UiHelper.CreateActionButton("Update", Color.SteelBlue);
-        btnUpdate.Location = new Point(140, 165);
         var btnDelete = UiHelper.CreateActionButton("Delete", UiHelper.Primary);
-        btnDelete.Location = new Point(260, 165);
         var btnSearch = UiHelper.CreateActionButton("Search", UiHelper.Accent, 100);
         btnSearch.ForeColor = Color.Black;
-        btnSearch.Location = new Point(380, 165);
         var btnClear = UiHelper.CreateActionButton("Clear", Color.Gray);
-        btnClear.Location = new Point(500, 165);
         var btnClose = UiHelper.CreateActionButton("Close", Color.DimGray);
-        btnClose.Location = new Point(620, 165);
 
         btnAdd.Click += (_, _) => SaveItem(false);
         btnUpdate.Click += (_, _) => SaveItem(true);
@@ -57,10 +53,14 @@ public class MenuManagementForm : Form
         btnClear.Click += (_, _) => ClearForm();
         btnClose.Click += (_, _) => Close();
 
-        formPanel.Controls.AddRange(new Control[] { btnAdd, btnUpdate, btnDelete, btnSearch, btnClear, btnClose });
+        ManagementFormLayout.Initialize(
+            this,
+            "Menu Management",
+            "Add, update, delete and search food items",
+            fields,
+            new[] { btnAdd, btnUpdate, btnDelete, btnSearch, btnClear, btnClose },
+            out _grid);
 
-        _grid.Dock = DockStyle.Fill;
-        UiHelper.StyleDataGridView(_grid);
         _grid.CellClick += (_, e) =>
         {
             if (e.RowIndex < 0) return;
@@ -72,9 +72,6 @@ public class MenuManagementForm : Form
             _cmbAvailable.SelectedItem = row.Cells["Availability"].Value?.ToString() ?? "True";
         };
 
-        panel.Controls.Add(_grid);
-        panel.Controls.Add(formPanel);
-        Controls.Add(panel);
         LoadGrid();
     }
 
@@ -88,14 +85,14 @@ public class MenuManagementForm : Form
                 items = items.Where(m => m.ItemName.Contains(search, StringComparison.OrdinalIgnoreCase)).ToList();
             }
 
-            _grid.DataSource = items.Select(m => new
+            ManagementFormLayout.BindGrid(_grid, items.Select(m => new
             {
                 m.ItemId,
                 m.ItemName,
                 m.Category,
                 m.Price,
                 Availability = m.Availability.ToString()
-            }).ToList();
+            }).ToList());
         }
         catch (Exception ex)
         {
@@ -165,7 +162,11 @@ public class MenuManagementForm : Form
 
     private void ClearForm()
     {
-        _txtId.Clear(); _txtName.Clear(); _txtCategory.Clear(); _txtPrice.Clear();
-        _txtSearch.Clear(); _cmbAvailable.SelectedIndex = 0;
+        _txtId.Clear();
+        _txtName.Clear();
+        _txtCategory.Clear();
+        _txtPrice.Clear();
+        _txtSearch.Clear();
+        _cmbAvailable.SelectedIndex = 0;
     }
 }

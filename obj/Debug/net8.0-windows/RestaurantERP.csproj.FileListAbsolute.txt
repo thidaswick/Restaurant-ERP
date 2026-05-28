@@ -19,3 +19,4 @@ C:\Users\Thidas\Documents\GitHub\Restaurant-ERP\obj\Debug\net8.0-windows\refint\
 C:\Users\Thidas\Documents\GitHub\Restaurant-ERP\obj\Debug\net8.0-windows\RestaurantERP.pdb
 C:\Users\Thidas\Documents\GitHub\Restaurant-ERP\obj\Debug\net8.0-windows\RestaurantERP.genruntimeconfig.cache
 C:\Users\Thidas\Documents\GitHub\Restaurant-ERP\obj\Debug\net8.0-windows\ref\RestaurantERP.dll
+C:\Users\Thidas\Documents\GitHub\Restaurant-ERP\obj\Debug\net8.0-windows\RestaurantERP.sourcelink.json

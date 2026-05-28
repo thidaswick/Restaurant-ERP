@@ -37,7 +37,7 @@ public class ReportsForm : Form
                 Location = new Point(20, y),
                 AutoSize = true,
                 Font = new Font("Segoe UI", 11F, FontStyle.Bold),
-                ForeColor = UiHelper.Sidebar
+                ForeColor = UiHelper.TextDark
             };
             panel.Controls.Add(lblLow);
             y += 30;

@@ -5,46 +5,51 @@ namespace RestaurantERP.Forms;
 
 public class EmployeeManagementForm : Form
 {
-    private readonly TextBox _txtId = UiHelper.CreateTextBox(20, 50, 120);
-    private readonly TextBox _txtName = UiHelper.CreateTextBox(160, 50, 180);
-    private readonly TextBox _txtRole = UiHelper.CreateTextBox(360, 50, 140);
-    private readonly TextBox _txtContact = UiHelper.CreateTextBox(520, 50, 140);
-    private readonly TextBox _txtSalary = UiHelper.CreateTextBox(20, 110, 120);
-    private readonly DataGridView _grid = new();
+    private readonly TextBox _txtId = UiHelper.CreateModernTextBox();
+    private readonly TextBox _txtName = UiHelper.CreateModernTextBox();
+    private readonly TextBox _txtRole = UiHelper.CreateModernTextBox();
+    private readonly TextBox _txtContact = UiHelper.CreateModernTextBox();
+    private readonly TextBox _txtSalary = UiHelper.CreateModernTextBox();
+    private readonly DataGridView _grid;
 
     public EmployeeManagementForm()
     {
-        Text = "Employee Management";
-        Size = new Size(1000, 620);
-        BackColor = UiHelper.Background;
-        Controls.Add(UiHelper.CreateHeader("Employee Management", "Manage staff records"));
-
-        var panel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(15, 85, 15, 15) };
-        var formPanel = new Panel { Dock = DockStyle.Top, Height = 190, BackColor = UiHelper.Card };
-
-        formPanel.Controls.AddRange(new Control[]
+        var fields = new TableLayoutPanel
         {
-            UiHelper.CreateFieldLabel("Employee ID", 20, 30), _txtId,
-            UiHelper.CreateFieldLabel("Name", 160, 30), _txtName,
-            UiHelper.CreateFieldLabel("Role", 360, 30), _txtRole,
-            UiHelper.CreateFieldLabel("Contact", 520, 30), _txtContact,
-            UiHelper.CreateFieldLabel("Salary", 20, 90), _txtSalary
-        });
+            ColumnCount = 5,
+            RowCount = 1,
+            AutoSize = true
+        };
+        for (var i = 0; i < 5; i++)
+        {
+            fields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 20F));
+        }
+        fields.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
-        var btnAdd = UiHelper.CreateActionButton("Add", Color.SeaGreen); btnAdd.Location = new Point(20, 155);
-        var btnUpdate = UiHelper.CreateActionButton("Update", Color.SteelBlue); btnUpdate.Location = new Point(140, 155);
-        var btnDelete = UiHelper.CreateActionButton("Delete", UiHelper.Primary); btnDelete.Location = new Point(260, 155);
-        var btnClose = UiHelper.CreateActionButton("Close", Color.DimGray); btnClose.Location = new Point(380, 155);
+        fields.Controls.Add(ManagementFormLayout.CreateFieldGroup("Employee ID", _txtId), 0, 0);
+        fields.Controls.Add(ManagementFormLayout.CreateFieldGroup("Name", _txtName), 1, 0);
+        fields.Controls.Add(ManagementFormLayout.CreateFieldGroup("Role", _txtRole), 2, 0);
+        fields.Controls.Add(ManagementFormLayout.CreateFieldGroup("Contact Number", _txtContact), 3, 0);
+        fields.Controls.Add(ManagementFormLayout.CreateFieldGroup("Salary", _txtSalary), 4, 0);
+
+        var btnAdd = UiHelper.CreateActionButton("Add", Color.SeaGreen);
+        var btnUpdate = UiHelper.CreateActionButton("Update", Color.SteelBlue);
+        var btnDelete = UiHelper.CreateActionButton("Delete", UiHelper.Primary);
+        var btnClose = UiHelper.CreateActionButton("Close", Color.DimGray);
 
         btnAdd.Click += (_, _) => Save(false);
         btnUpdate.Click += (_, _) => Save(true);
         btnDelete.Click += (_, _) => Delete();
         btnClose.Click += (_, _) => Close();
 
-        formPanel.Controls.AddRange(new Control[] { btnAdd, btnUpdate, btnDelete, btnClose });
+        ManagementFormLayout.Initialize(
+            this,
+            "Employee Management",
+            "Manage staff records",
+            fields,
+            new[] { btnAdd, btnUpdate, btnDelete, btnClose },
+            out _grid);
 
-        _grid.Dock = DockStyle.Fill;
-        UiHelper.StyleDataGridView(_grid);
         _grid.CellClick += (_, e) =>
         {
             if (e.RowIndex < 0) return;
@@ -56,9 +61,6 @@ public class EmployeeManagementForm : Form
             _txtSalary.Text = r.Cells["Salary"].Value?.ToString() ?? "";
         };
 
-        panel.Controls.Add(_grid);
-        panel.Controls.Add(formPanel);
-        Controls.Add(panel);
         LoadGrid();
     }
 
@@ -66,10 +68,10 @@ public class EmployeeManagementForm : Form
     {
         try
         {
-            _grid.DataSource = AppServices.EmployeeService.GetAll().Select(e => new
+            ManagementFormLayout.BindGrid(_grid, AppServices.EmployeeService.GetAll().Select(e => new
             {
                 e.EmployeeId, e.Name, e.Role, e.ContactNumber, e.Salary
-            }).ToList();
+            }).ToList());
         }
         catch (Exception ex)
         {
@@ -128,6 +130,10 @@ public class EmployeeManagementForm : Form
 
     private void Clear()
     {
-        _txtId.Clear(); _txtName.Clear(); _txtRole.Clear(); _txtContact.Clear(); _txtSalary.Clear();
+        _txtId.Clear();
+        _txtName.Clear();
+        _txtRole.Clear();
+        _txtContact.Clear();
+        _txtSalary.Clear();
     }
 }

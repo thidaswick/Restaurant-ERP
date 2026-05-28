@@ -5,46 +5,55 @@ namespace RestaurantERP.Forms;
 
 public class SupplierManagementForm : Form
 {
-    private readonly TextBox _txtId = UiHelper.CreateTextBox(20, 50, 120);
-    private readonly TextBox _txtName = UiHelper.CreateTextBox(160, 50, 180);
-    private readonly TextBox _txtContact = UiHelper.CreateTextBox(360, 50, 140);
-    private readonly TextBox _txtEmail = UiHelper.CreateTextBox(520, 50, 180);
-    private readonly TextBox _txtAddress = UiHelper.CreateTextBox(20, 110, 680);
-    private readonly DataGridView _grid = new();
+    private readonly TextBox _txtId = UiHelper.CreateModernTextBox();
+    private readonly TextBox _txtName = UiHelper.CreateModernTextBox();
+    private readonly TextBox _txtContact = UiHelper.CreateModernTextBox();
+    private readonly TextBox _txtEmail = UiHelper.CreateModernTextBox();
+    private readonly TextBox _txtAddress = UiHelper.CreateModernTextBox();
+    private readonly DataGridView _grid;
 
     public SupplierManagementForm()
     {
-        Text = "Supplier Management";
-        Size = new Size(1000, 620);
-        BackColor = UiHelper.Background;
-        Controls.Add(UiHelper.CreateHeader("Supplier Management", "Manage supplier contacts"));
-
-        var panel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(15, 85, 15, 15) };
-        var formPanel = new Panel { Dock = DockStyle.Top, Height = 190, BackColor = UiHelper.Card };
-
-        formPanel.Controls.AddRange(new Control[]
+        var fields = new TableLayoutPanel
         {
-            UiHelper.CreateFieldLabel("Supplier ID", 20, 30), _txtId,
-            UiHelper.CreateFieldLabel("Supplier Name", 160, 30), _txtName,
-            UiHelper.CreateFieldLabel("Contact", 360, 30), _txtContact,
-            UiHelper.CreateFieldLabel("Email", 520, 30), _txtEmail,
-            UiHelper.CreateFieldLabel("Address", 20, 90), _txtAddress
-        });
+            ColumnCount = 4,
+            RowCount = 2,
+            AutoSize = true
+        };
+        for (var i = 0; i < 4; i++)
+        {
+            fields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+        }
+        fields.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        fields.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
-        var btnAdd = UiHelper.CreateActionButton("Add", Color.SeaGreen); btnAdd.Location = new Point(20, 155);
-        var btnUpdate = UiHelper.CreateActionButton("Update", Color.SteelBlue); btnUpdate.Location = new Point(140, 155);
-        var btnDelete = UiHelper.CreateActionButton("Delete", UiHelper.Primary); btnDelete.Location = new Point(260, 155);
-        var btnClose = UiHelper.CreateActionButton("Close", Color.DimGray); btnClose.Location = new Point(380, 155);
+        fields.Controls.Add(ManagementFormLayout.CreateFieldGroup("Supplier ID", _txtId), 0, 0);
+        fields.Controls.Add(ManagementFormLayout.CreateFieldGroup("Supplier Name", _txtName), 1, 0);
+        fields.Controls.Add(ManagementFormLayout.CreateFieldGroup("Contact Number", _txtContact), 2, 0);
+        fields.Controls.Add(ManagementFormLayout.CreateFieldGroup("Email", _txtEmail), 3, 0);
+
+        var addressGroup = ManagementFormLayout.CreateFieldGroup("Address", _txtAddress);
+        fields.Controls.Add(addressGroup, 0, 1);
+        fields.SetColumnSpan(addressGroup, 4);
+
+        var btnAdd = UiHelper.CreateActionButton("Add", Color.SeaGreen);
+        var btnUpdate = UiHelper.CreateActionButton("Update", Color.SteelBlue);
+        var btnDelete = UiHelper.CreateActionButton("Delete", UiHelper.Primary);
+        var btnClose = UiHelper.CreateActionButton("Close", Color.DimGray);
 
         btnAdd.Click += (_, _) => Save(false);
         btnUpdate.Click += (_, _) => Save(true);
         btnDelete.Click += (_, _) => Delete();
         btnClose.Click += (_, _) => Close();
 
-        formPanel.Controls.AddRange(new Control[] { btnAdd, btnUpdate, btnDelete, btnClose });
+        ManagementFormLayout.Initialize(
+            this,
+            "Supplier Management",
+            "Manage supplier contacts",
+            fields,
+            new[] { btnAdd, btnUpdate, btnDelete, btnClose },
+            out _grid);
 
-        _grid.Dock = DockStyle.Fill;
-        UiHelper.StyleDataGridView(_grid);
         _grid.CellClick += (_, e) =>
         {
             if (e.RowIndex < 0) return;
@@ -56,9 +65,6 @@ public class SupplierManagementForm : Form
             _txtAddress.Text = r.Cells["Address"].Value?.ToString() ?? "";
         };
 
-        panel.Controls.Add(_grid);
-        panel.Controls.Add(formPanel);
-        Controls.Add(panel);
         LoadGrid();
     }
 
@@ -66,10 +72,10 @@ public class SupplierManagementForm : Form
     {
         try
         {
-            _grid.DataSource = AppServices.SupplierService.GetAll().Select(s => new
+            ManagementFormLayout.BindGrid(_grid, AppServices.SupplierService.GetAll().Select(s => new
             {
                 s.SupplierId, s.SupplierName, s.ContactNumber, s.Email, s.Address
-            }).ToList();
+            }).ToList());
         }
         catch (Exception ex)
         {
@@ -120,6 +126,10 @@ public class SupplierManagementForm : Form
 
     private void Clear()
     {
-        _txtId.Clear(); _txtName.Clear(); _txtContact.Clear(); _txtEmail.Clear(); _txtAddress.Clear();
+        _txtId.Clear();
+        _txtName.Clear();
+        _txtContact.Clear();
+        _txtEmail.Clear();
+        _txtAddress.Clear();
     }
 }

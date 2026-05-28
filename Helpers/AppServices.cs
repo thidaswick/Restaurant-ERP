@@ -29,6 +29,6 @@ public static class AppServices
         EmployeeService = new EmployeeService(fileHandler);
         OrderService = new OrderService(fileHandler, MenuService);
         BillingService = new BillingService(fileHandler, MenuService);
-        ReportService = new ReportService(OrderService, MenuService, InventoryService);
+        ReportService = new ReportService(OrderService, MenuService, InventoryService, EmployeeService);
     }
 }

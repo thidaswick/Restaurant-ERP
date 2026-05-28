@@ -5,39 +5,43 @@ namespace RestaurantERP.Forms;
 
 public class InventoryManagementForm : Form
 {
-    private readonly TextBox _txtId = UiHelper.CreateTextBox(20, 50, 140);
-    private readonly TextBox _txtName = UiHelper.CreateTextBox(180, 50, 180);
-    private readonly TextBox _txtQty = UiHelper.CreateTextBox(380, 50, 120);
-    private readonly TextBox _txtUnit = UiHelper.CreateTextBox(520, 50, 100);
-    private readonly TextBox _txtReorder = UiHelper.CreateTextBox(20, 110, 140);
-    private readonly DataGridView _grid = new();
-    private readonly CheckBox _chkLowStockOnly = new() { Text = "Show low stock only", Location = new Point(180, 128), AutoSize = true };
+    private readonly TextBox _txtId = UiHelper.CreateModernTextBox();
+    private readonly TextBox _txtName = UiHelper.CreateModernTextBox();
+    private readonly TextBox _txtQty = UiHelper.CreateModernTextBox();
+    private readonly TextBox _txtUnit = UiHelper.CreateModernTextBox();
+    private readonly TextBox _txtReorder = UiHelper.CreateModernTextBox();
+    private readonly CheckBox _chkLowStockOnly = new() { Text = "Show low stock only", AutoSize = true, Margin = new Padding(6, 28, 0, 0) };
+    private readonly DataGridView _grid;
 
     public InventoryManagementForm()
     {
-        Text = "Inventory Management";
-        Size = new Size(1000, 620);
-        BackColor = UiHelper.Background;
-        Controls.Add(UiHelper.CreateHeader("Inventory Management", "Track stock levels and reorder points"));
-
-        var panel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(15, 85, 15, 15) };
-        var formPanel = new Panel { Dock = DockStyle.Top, Height = 190, BackColor = UiHelper.Card };
-
-        formPanel.Controls.AddRange(new Control[]
+        var fields = new TableLayoutPanel
         {
-            UiHelper.CreateFieldLabel("Stock ID", 20, 30), _txtId,
-            UiHelper.CreateFieldLabel("Item Name", 180, 30), _txtName,
-            UiHelper.CreateFieldLabel("Quantity", 380, 30), _txtQty,
-            UiHelper.CreateFieldLabel("Unit", 520, 30), _txtUnit,
-            UiHelper.CreateFieldLabel("Reorder Level", 20, 90), _txtReorder,
-            _chkLowStockOnly
-        });
+            ColumnCount = 4,
+            RowCount = 2,
+            AutoSize = true
+        };
+        for (var i = 0; i < 4; i++)
+        {
+            fields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+        }
+        fields.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        fields.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
-        var btnAdd = UiHelper.CreateActionButton("Add", Color.SeaGreen); btnAdd.Location = new Point(20, 155);
-        var btnUpdate = UiHelper.CreateActionButton("Update", Color.SteelBlue); btnUpdate.Location = new Point(140, 155);
-        var btnDelete = UiHelper.CreateActionButton("Delete", UiHelper.Primary); btnDelete.Location = new Point(260, 155);
-        var btnRefresh = UiHelper.CreateActionButton("Refresh", UiHelper.Accent, 100); btnRefresh.ForeColor = Color.Black; btnRefresh.Location = new Point(380, 155);
-        var btnClose = UiHelper.CreateActionButton("Close", Color.DimGray); btnClose.Location = new Point(500, 155);
+        fields.Controls.Add(ManagementFormLayout.CreateFieldGroup("Stock ID", _txtId), 0, 0);
+        fields.Controls.Add(ManagementFormLayout.CreateFieldGroup("Item Name", _txtName), 1, 0);
+        fields.Controls.Add(ManagementFormLayout.CreateFieldGroup("Quantity", _txtQty), 2, 0);
+        fields.Controls.Add(ManagementFormLayout.CreateFieldGroup("Unit", _txtUnit), 3, 0);
+        fields.Controls.Add(ManagementFormLayout.CreateFieldGroup("Reorder Level", _txtReorder), 0, 1);
+        fields.Controls.Add(_chkLowStockOnly, 1, 1);
+        fields.SetColumnSpan(_chkLowStockOnly, 2);
+
+        var btnAdd = UiHelper.CreateActionButton("Add", Color.SeaGreen);
+        var btnUpdate = UiHelper.CreateActionButton("Update", Color.SteelBlue);
+        var btnDelete = UiHelper.CreateActionButton("Delete", UiHelper.Primary);
+        var btnRefresh = UiHelper.CreateActionButton("Refresh", UiHelper.Accent, 100);
+        btnRefresh.ForeColor = Color.Black;
+        var btnClose = UiHelper.CreateActionButton("Close", Color.DimGray);
 
         btnAdd.Click += (_, _) => SaveItem(false);
         btnUpdate.Click += (_, _) => SaveItem(true);
@@ -46,10 +50,14 @@ public class InventoryManagementForm : Form
         btnClose.Click += (_, _) => Close();
         _chkLowStockOnly.CheckedChanged += (_, _) => LoadGrid();
 
-        formPanel.Controls.AddRange(new Control[] { btnAdd, btnUpdate, btnDelete, btnRefresh, btnClose });
+        ManagementFormLayout.Initialize(
+            this,
+            "Inventory Management",
+            "Track stock levels and reorder points",
+            fields,
+            new[] { btnAdd, btnUpdate, btnDelete, btnRefresh, btnClose },
+            out _grid);
 
-        _grid.Dock = DockStyle.Fill;
-        UiHelper.StyleDataGridView(_grid);
         _grid.CellClick += (_, e) =>
         {
             if (e.RowIndex < 0) return;
@@ -61,9 +69,6 @@ public class InventoryManagementForm : Form
             _txtReorder.Text = row.Cells["ReorderLevel"].Value?.ToString() ?? "";
         };
 
-        panel.Controls.Add(_grid);
-        panel.Controls.Add(formPanel);
-        Controls.Add(panel);
         LoadGrid();
     }
 
@@ -75,10 +80,10 @@ public class InventoryManagementForm : Form
                 ? AppServices.InventoryService.GetLowStockItems()
                 : AppServices.InventoryService.GetAll();
 
-            _grid.DataSource = items.Select(i => new
+            ManagementFormLayout.BindGrid(_grid, items.Select(i => new
             {
                 i.StockId, i.ItemName, i.Quantity, i.Unit, i.ReorderLevel
-            }).ToList();
+            }).ToList());
         }
         catch (Exception ex)
         {
@@ -140,6 +145,10 @@ public class InventoryManagementForm : Form
 
     private void ClearForm()
     {
-        _txtId.Clear(); _txtName.Clear(); _txtQty.Clear(); _txtUnit.Clear(); _txtReorder.Clear();
+        _txtId.Clear();
+        _txtName.Clear();
+        _txtQty.Clear();
+        _txtUnit.Clear();
+        _txtReorder.Clear();
     }
 }
