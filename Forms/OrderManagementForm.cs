@@ -5,11 +5,26 @@ namespace RestaurantERP.Forms;
 
 public class OrderManagementForm : Form
 {
-    private readonly TextBox _txtOrderId = UiHelper.CreateTextBox(20, 50, 120);
-    private readonly TextBox _txtCustomer = UiHelper.CreateTextBox(160, 50, 200);
-    private readonly ComboBox _cmbMenu = new() { Location = new Point(380, 70), Width = 220, DropDownStyle = ComboBoxStyle.DropDownList };
-    private readonly NumericUpDown _numQty = new() { Location = new Point(620, 70), Width = 80, Minimum = 1, Maximum = 100, Value = 1 };
-    private readonly Label _lblTotal = new() { Text = "Cart Total: 0.00", Location = new Point(720, 70), AutoSize = true, Font = new Font("Segoe UI", 11F, FontStyle.Bold), ForeColor = UiHelper.Primary };
+    private readonly TextBox _txtOrderId = UiHelper.CreateModernTextBox();
+    private readonly TextBox _txtCustomer = UiHelper.CreateModernTextBox();
+    private readonly ComboBox _cmbMenu = UiHelper.CreateModernCombo();
+    private readonly NumericUpDown _numQty = new()
+    {
+        Minimum = 1,
+        Maximum = 100,
+        Value = 1,
+        Width = 90,
+        Height = 32,
+        Font = new Font("Segoe UI", 10F)
+    };
+    private readonly Label _lblTotal = new()
+    {
+        Text = "Cart Total: 0.00",
+        AutoSize = true,
+        Font = new Font("Segoe UI", 12F, FontStyle.Bold),
+        ForeColor = UiHelper.Primary,
+        Margin = new Padding(0, 30, 0, 0)
+    };
     private readonly DataGridView _gridCart = new();
     private readonly DataGridView _gridOrders = new();
     private readonly List<CartLine> _cart = new();
@@ -26,59 +41,103 @@ public class OrderManagementForm : Form
     public OrderManagementForm()
     {
         Text = "Order Management";
-        Size = new Size(1100, 700);
+        Size = new Size(1100, 760);
+        MinimumSize = new Size(950, 640);
+        StartPosition = FormStartPosition.CenterParent;
+        AutoScaleMode = AutoScaleMode.Dpi;
         BackColor = UiHelper.Background;
         Controls.Add(UiHelper.CreateHeader("Order Management", "Create orders and view order history"));
 
-        var panel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(15, 85, 15, 15) };
+        var panel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(16, 92, 16, 16) };
 
-        var top = new Panel { Dock = DockStyle.Top, Height = 120, BackColor = UiHelper.Card };
-        top.Controls.AddRange(new Control[]
+        var topCard = new Panel
         {
-            UiHelper.CreateFieldLabel("Order ID", 20, 30), _txtOrderId,
-            UiHelper.CreateFieldLabel("Customer Name", 160, 30), _txtCustomer,
-            UiHelper.CreateFieldLabel("Menu Item", 380, 30), _cmbMenu,
-            new Label { Text = "Qty", Location = new Point(620, 50), AutoSize = true }, _numQty,
-            _lblTotal
-        });
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            BackColor = UiHelper.Card,
+            Padding = new Padding(16, 14, 16, 10)
+        };
+        topCard.Paint += (_, e) =>
+        {
+            using var pen = new Pen(UiHelper.Border);
+            e.Graphics.DrawRectangle(pen, 0, 0, topCard.Width - 1, topCard.Height - 1);
+        };
+
+        var fields = new TableLayoutPanel
+        {
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            ColumnCount = 5
+        };
+        fields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 20F));
+        fields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+        fields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30F));
+        fields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 90F));
+        fields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 180F));
+
+        fields.Controls.Add(CreateFieldGroup("Order ID", _txtOrderId), 0, 0);
+        fields.Controls.Add(CreateFieldGroup("Customer Name", _txtCustomer), 1, 0);
+        fields.Controls.Add(CreateFieldGroup("Menu Item", _cmbMenu), 2, 0);
+        fields.Controls.Add(CreateFieldGroup("Qty", _numQty), 3, 0);
+        fields.Controls.Add(_lblTotal, 4, 0);
 
         var btnAdd = UiHelper.CreateActionButton("Add to Cart", Color.SeaGreen, 130);
-        btnAdd.Location = new Point(20, 95);
         var btnSave = UiHelper.CreateActionButton("Save Order", UiHelper.Primary, 130);
-        btnSave.Location = new Point(160, 95);
         var btnClearCart = UiHelper.CreateActionButton("Clear Cart", Color.Gray);
-        btnClearCart.Location = new Point(300, 95);
         var btnClose = UiHelper.CreateActionButton("Close", Color.DimGray);
-        btnClose.Location = new Point(420, 95);
 
         btnAdd.Click += (_, _) => AddToCart();
         btnSave.Click += (_, _) => SaveOrder();
         btnClearCart.Click += (_, _) => { _cart.Clear(); RefreshCart(); };
         btnClose.Click += (_, _) => Close();
 
-        top.Controls.AddRange(new Control[] { btnAdd, btnSave, btnClearCart, btnClose });
+        var buttons = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            Padding = new Padding(0, 12, 0, 2)
+        };
+        buttons.Controls.AddRange(new Control[] { btnAdd, btnSave, btnClearCart, btnClose });
 
         var split = new SplitContainer
         {
             Dock = DockStyle.Fill,
             Orientation = Orientation.Horizontal,
-            SplitterDistance = 220
+            SplitterDistance = 240
         };
 
         _gridCart.Dock = DockStyle.Fill;
         UiHelper.StyleDataGridView(_gridCart);
-        _gridCart.ReadOnly = true;
 
         _gridOrders.Dock = DockStyle.Fill;
         UiHelper.StyleDataGridView(_gridOrders);
 
-        split.Panel1.Controls.Add(new Label { Text = "Current Cart", Dock = DockStyle.Top, Height = 24, Font = new Font("Segoe UI", 9F, FontStyle.Bold) });
+        split.Panel1.Controls.Add(new Label
+        {
+            Text = "Current Cart",
+            Dock = DockStyle.Top,
+            Height = 28,
+            Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+            ForeColor = UiHelper.TextDark,
+            Padding = new Padding(4, 4, 0, 0)
+        });
         split.Panel1.Controls.Add(_gridCart);
-        split.Panel2.Controls.Add(new Label { Text = "All Orders", Dock = DockStyle.Top, Height = 24, Font = new Font("Segoe UI", 9F, FontStyle.Bold) });
+        split.Panel2.Controls.Add(new Label
+        {
+            Text = "All Orders",
+            Dock = DockStyle.Top,
+            Height = 28,
+            Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+            ForeColor = UiHelper.TextDark,
+            Padding = new Padding(4, 4, 0, 0)
+        });
         split.Panel2.Controls.Add(_gridOrders);
 
+        topCard.Controls.Add(buttons);
+        topCard.Controls.Add(fields);
+
         panel.Controls.Add(split);
-        panel.Controls.Add(top);
+        panel.Controls.Add(topCard);
         Controls.Add(panel);
 
         LoadMenuCombo();
@@ -138,6 +197,7 @@ public class OrderManagementForm : Form
             c.Price,
             SubTotal = c.SubTotal
         }).ToList();
+        _gridCart.ClearSelection();
 
         var total = _cart.Sum(c => c.SubTotal);
         _lblTotal.Text = $"Cart Total: {total:F2}";
@@ -230,10 +290,38 @@ public class OrderManagementForm : Form
             }
 
             _gridOrders.DataSource = rows;
+            _gridOrders.ClearSelection();
         }
         catch (Exception ex)
         {
             MessageBox.Show($"Error: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
+    }
+
+    private static Control CreateFieldGroup(string labelText, Control input)
+    {
+        var group = new TableLayoutPanel
+        {
+            ColumnCount = 1,
+            RowCount = 2,
+            Dock = DockStyle.Fill,
+            AutoSize = true,
+            Margin = new Padding(6, 0, 10, 0)
+        };
+        group.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        group.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+        var lbl = new Label
+        {
+            Text = labelText,
+            AutoSize = true,
+            Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+            ForeColor = UiHelper.TextDark,
+            Margin = new Padding(0, 0, 0, 4)
+        };
+        input.Dock = DockStyle.Top;
+        group.Controls.Add(lbl, 0, 0);
+        group.Controls.Add(input, 0, 1);
+        return group;
     }
 }

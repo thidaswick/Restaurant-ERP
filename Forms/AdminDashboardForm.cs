@@ -16,7 +16,7 @@ public class AdminDashboardForm : Form
 
         var nav = new List<DashboardHelper.NavEntry>
         {
-            new("Dashboard", "📊", () => { }),
+            new("Dashboard", "📊", () => { }, IsHome: true),
             new("Menu Management", "🍽", () => OpenForm(new MenuManagementForm())),
             new("Order Management", "📋", () => OpenForm(new OrderManagementForm())),
             new("Billing", "💰", () => OpenForm(new BillingForm())),
@@ -24,7 +24,8 @@ public class AdminDashboardForm : Form
             new("Suppliers", "🚚", () => OpenForm(new SupplierManagementForm())),
             new("Employees", "👥", () => OpenForm(new EmployeeManagementForm())),
             new("Reports", "📈", OpenReports),
-            new("Settings", "⚙", () => MessageBox.Show("Settings module can be extended in a future version.",
+            new("Settings", "⚙", () => MessageBox.Show(
+                "Settings module can be extended in a future version.",
                 "Settings", MessageBoxButtons.OK, MessageBoxIcon.Information))
         };
 

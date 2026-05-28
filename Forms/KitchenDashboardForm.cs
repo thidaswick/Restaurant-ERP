@@ -14,7 +14,7 @@ public class KitchenDashboardForm : Form
 
         var nav = new List<DashboardHelper.NavEntry>
         {
-            new("Dashboard", "📊", () => { }),
+            new("Dashboard", "📊", () => { }, IsHome: true),
             new("Pending Orders", "📋", () => OpenForm(new KitchenOrderForm())),
             new("Update Status", "✔", () => OpenForm(new KitchenOrderForm()))
         };

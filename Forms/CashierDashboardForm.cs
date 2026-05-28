@@ -14,7 +14,7 @@ public class CashierDashboardForm : Form
 
         var nav = new List<DashboardHelper.NavEntry>
         {
-            new("Dashboard", "📊", () => { }),
+            new("Dashboard", "📊", () => { }, IsHome: true),
             new("Create Order", "➕", () => OpenForm(new OrderManagementForm())),
             new("Generate Bill", "💰", () => OpenForm(new BillingForm())),
             new("View Orders", "👁", () => OpenForm(new OrderManagementForm()))

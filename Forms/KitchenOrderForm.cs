@@ -4,6 +4,14 @@ namespace RestaurantERP.Forms;
 
 public class KitchenOrderForm : Form
 {
+    private static readonly Dictionary<string, int> StatusPriority = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Pending"] = 1,
+        ["Preparing"] = 2,
+        ["Completed"] = 3,
+        ["Cancelled"] = 3
+    };
+
     private readonly DataGridView _grid = new();
     private readonly ComboBox _cmbStatus = new()
     {
@@ -17,9 +25,10 @@ public class KitchenOrderForm : Form
         Text = "Kitchen Orders";
         Size = new Size(900, 580);
         BackColor = UiHelper.Background;
-        Controls.Add(UiHelper.CreateHeader("Kitchen Orders", "View pending orders and update status"));
+        Controls.Add(UiHelper.CreateHeader("Kitchen Orders", "View active orders and update status"));
 
-        _cmbStatus.Items.AddRange(new object[] { "Pending", "Preparing", "Completed", "Cancelled" });
+        // Kitchen flow: move order forward from Pending -> Preparing -> Completed/Cancelled.
+        _cmbStatus.Items.AddRange(new object[] { "Preparing", "Completed", "Cancelled" });
         _cmbStatus.SelectedIndex = 0;
 
         var panel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(15, 85, 15, 15) };
@@ -55,7 +64,11 @@ public class KitchenOrderForm : Form
     {
         try
         {
-            var orders = AppServices.OrderService.GetByStatus("Pending");
+            var orders = AppServices.OrderService.GetAll()
+                .Where(o => o.OrderStatus.Equals("Pending", StringComparison.OrdinalIgnoreCase)
+                            || o.OrderStatus.Equals("Preparing", StringComparison.OrdinalIgnoreCase))
+                .OrderBy(o => o.Date)
+                .ToList();
             _grid.DataSource = orders.Select(o => new
             {
                 o.OrderId,
@@ -65,6 +78,7 @@ public class KitchenOrderForm : Form
                 o.TotalAmount,
                 o.OrderStatus
             }).ToList();
+            _grid.ClearSelection();
         }
         catch (Exception ex)
         {
@@ -84,9 +98,22 @@ public class KitchenOrderForm : Form
 
             var orderId = _grid.CurrentRow.Cells["OrderId"].Value?.ToString();
             var status = _cmbStatus.SelectedItem?.ToString() ?? "";
+            var currentStatus = _grid.CurrentRow.Cells["OrderStatus"].Value?.ToString() ?? "";
 
-            if (string.IsNullOrWhiteSpace(orderId) || string.IsNullOrWhiteSpace(status))
+            if (string.IsNullOrWhiteSpace(orderId)
+                || string.IsNullOrWhiteSpace(status)
+                || string.IsNullOrWhiteSpace(currentStatus))
             {
+                return;
+            }
+
+            if (!CanMoveToNextStatus(currentStatus, status))
+            {
+                MessageBox.Show(
+                    $"Invalid status change.\nCurrent: {currentStatus}\nNew: {status}\n\nYou can only move order status forward.",
+                    "Validation",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
                 return;
             }
 
@@ -104,5 +131,17 @@ public class KitchenOrderForm : Form
         {
             MessageBox.Show($"Error: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
+    }
+
+    private static bool CanMoveToNextStatus(string currentStatus, string newStatus)
+    {
+        if (!StatusPriority.TryGetValue(currentStatus, out var currentPriority)
+            || !StatusPriority.TryGetValue(newStatus, out var newPriority))
+        {
+            return false;
+        }
+
+        // Prevent same-status updates and prevent downgrading status.
+        return newPriority > currentPriority;
     }
 }
