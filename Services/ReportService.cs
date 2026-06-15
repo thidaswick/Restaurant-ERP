@@ -71,4 +71,64 @@ public class ReportService
         }
         return result;
     }
+
+    /// <summary>Monthly order and revenue summary for the last N months.</summary>
+    public List<MonthlySummary> GetMonthlySummaries(int monthCount = 6)
+    {
+        var orders = _orderService.GetAll();
+        var summaries = new List<MonthlySummary>();
+
+        for (var i = monthCount - 1; i >= 0; i--)
+        {
+            var monthDate = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).AddMonths(-i);
+            var monthOrders = orders
+                .Where(o => o.Date.Year == monthDate.Year && o.Date.Month == monthDate.Month)
+                .ToList();
+
+            summaries.Add(new MonthlySummary
+            {
+                Year = monthDate.Year,
+                Month = monthDate.Month,
+                Label = monthDate.ToString("MMM yyyy"),
+                OrderCount = monthOrders.Count,
+                Revenue = monthOrders.Sum(o => o.TotalAmount)
+            });
+        }
+
+        return summaries;
+    }
+
+    /// <summary>Order counts grouped by status (for pie chart).</summary>
+    public Dictionary<string, int> GetOrderStatusBreakdown()
+    {
+        return _orderService.GetAll()
+            .GroupBy(o => o.OrderStatus)
+            .ToDictionary(g => g.Key, g => g.Count());
+    }
+
+    /// <summary>Revenue by menu category from order line items.</summary>
+    public Dictionary<string, decimal> GetCategoryRevenueBreakdown()
+    {
+        var result = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var order in _orderService.GetAll())
+        {
+            foreach (var item in order.Items)
+            {
+                var menu = _menuService.GetById(item.ItemId);
+                if (menu == null)
+                {
+                    continue;
+                }
+
+                var category = string.IsNullOrWhiteSpace(menu.Category) ? "Other" : menu.Category;
+                var amount = menu.Price * item.Quantity;
+                result[category] = result.TryGetValue(category, out var existing)
+                    ? existing + amount
+                    : amount;
+            }
+        }
+
+        return result;
+    }
 }

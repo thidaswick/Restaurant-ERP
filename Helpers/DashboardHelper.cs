@@ -132,7 +132,6 @@ public static class DashboardHelper
         };
 
         Button? activeBtn = null;
-        Button? homeBtn = null;
 
         foreach (var item in navItems)
         {
@@ -140,26 +139,14 @@ public static class DashboardHelper
             var captured = item;
             btn.Click += (_, _) =>
             {
-                if (captured.IsHome)
-                {
-                    SetActiveNav(activeBtn, btn);
-                    activeBtn = btn;
-                    captured.Open();
-                    return;
-                }
-
+                SetActiveNav(activeBtn, btn);
+                activeBtn = btn;
                 captured.Open();
-                if (homeBtn != null)
-                {
-                    SetActiveNav(activeBtn, homeBtn);
-                    activeBtn = homeBtn;
-                }
             };
 
             navFlow.Controls.Add(btn);
             if (captured.IsHome)
             {
-                homeBtn = btn;
                 SetActiveNav(null, btn);
                 activeBtn = btn;
             }
@@ -189,9 +176,12 @@ public static class DashboardHelper
         {
             previous.BackColor = Color.Transparent;
             previous.ForeColor = Color.FromArgb(203, 213, 225);
+            previous.FlatAppearance.MouseOverBackColor = Color.FromArgb(51, 65, 85);
         }
+
         current.BackColor = UiHelper.Primary;
         current.ForeColor = Color.White;
+        current.FlatAppearance.MouseOverBackColor = UiHelper.PrimaryHover;
     }
 
     private static Button CreateSidebarNavButton(string text)

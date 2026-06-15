@@ -16,6 +16,7 @@ public static class AppServices
     public static SupplierService SupplierService { get; private set; } = null!;
     public static EmployeeService EmployeeService { get; private set; } = null!;
     public static ReportService ReportService { get; private set; } = null!;
+    public static ExcelReportService ExcelReportService { get; private set; } = null!;
 
     public static User? CurrentUser { get; set; }
 
@@ -30,5 +31,6 @@ public static class AppServices
         OrderService = new OrderService(fileHandler, MenuService);
         BillingService = new BillingService(fileHandler, MenuService);
         ReportService = new ReportService(OrderService, MenuService, InventoryService, EmployeeService);
+        ExcelReportService = new ExcelReportService();
     }
 }
